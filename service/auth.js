@@ -1,12 +1,41 @@
 import bcrypt from "bcrypt";
 import * as user from "../repository/user.js";
 
+export const validateTextInput = (text) => {
+  if (typeof text === "string" && text.length > 50) {
+    const err = new Error("Text can not be more than 50 characters");
+    err.status = 400;
+    throw err;
+  }
+};
+
+export const validatePassword = (password) => {
+  if (password.length < 5) {
+    const err = new Error("Password must be at least 5 characters long");
+    err.status = 400;
+    throw err;
+  }
+
+  if (!/[!@#$%&*?-_]/.test(password)) {
+    const err = new Error("Password must contain at least one special character (!@#$%&*?-_)");
+    err.status = 400;
+    throw err;
+  }
+};
+
 export const register = async ({ name, email, password, confirmPassword }) => {
   if (!email || !password) {
     const err = new Error("Email and password required");
     err.status = 400;
     throw err;
   }
+
+  validateTextInput(name);
+  validateTextInput(email);
+  validateTextInput(password);
+  validateTextInput(confirmPassword);
+
+  validatePassword(password);
 
   if(!confirmPassword){
     const err = new Error("Password confirmation required");
