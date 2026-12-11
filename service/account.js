@@ -5,9 +5,16 @@ export const getAccount = async (id) => {
   if (!savedUser) return null;
 
   return {
+    // Fallbacks for older accounts that are missing these fields
     id: savedUser._id.toString(),
     name: savedUser.name,
     email: savedUser.email,
+    money: savedUser.money ?? 0,
+    points: savedUser.points ?? 0,
+    inventory: savedUser.inventory ?? [],
+    wielded: savedUser.wielded ?? null,
+    banned: savedUser.banned ?? false,
+    isAdmin: savedUser.role?.admin === true,
   };
 };
 
