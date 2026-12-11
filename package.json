@@ -5,7 +5,9 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "build:css": "tailwindcss -i ./src/input.css -o ./public/style.css"
+    "build:css": "tailwindcss -i ./src/input.css -o ./public/style.css",
+    "create-admin": "node create-admin.js",
+    "seed": "node seed.js"
   },
   "repository": {
     "type": "git",
