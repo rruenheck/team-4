@@ -8,6 +8,11 @@ const userSchema = new mongoose.Schema({
     member: { type: Boolean, default: true },
     admin: { type: Boolean, default: false },
   },
+  banned: { type: Boolean, default: false },
+  points: { type: Number, default: 0, min: 0 },
+  money: { type: Number, default: 0, min: 0 },
+  inventory: { type: [String], default: [] },
+  wielded: { type: String, default: null },
 });
 
 const User = mongoose.model("User", userSchema);

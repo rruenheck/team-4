@@ -16,6 +16,53 @@
   - it is interesting becaues it is visual and interactive
   - it serves the purpose of entertainment
 
+## Instructions
+
+### Base functionality
+
+- clone the repository.
+- confirm Node.js and npm are installed
+- run the following in the devcontainer terminal:
+  - `cp .env.example .env`
+  - `dc-up mongo`
+  - `npm run seed`
+  - `npm install`
+  - `node server.js`
+- run in terminal: node -e "console.log(require('crypto').randomBytes(32).toString('base64')) to generate a cryptographically secure string and store that in SESSION_SECRET
+- startup mongosh with `mongosh "mongodb://dev:devpassword@mongo:27017/devdb?authSource=admin"` and then run `use user`, verify that nothing breaks. If you change the URI, switch the "mongodb://..." part to your URI
+- visit http://localhost:3000 to confirm the homepage
+- click the "Register" button to open the user registration page
+- input "test@test.com" for the email with the password "123pass" to see if registration works, expect "Registration successful!" with an account ID.
+- submit the same "test@test.com" / "123pass" again, expect "Email already registered".
+- submit with the email, the password, or both left blank. Expect "Email and password required" (remove the `required` attribute in the browser dev tools to send a blank field).
+- click the "back to login" button
+- input "test5@test.com" for the email and "123pass", expect "Email not registered".
+- input "test@test.com" for the email and "111", expect "Invalid password".
+- input "test@test.com" for the email and "123pass" for the password to test for a valid log in, should redirect to the account page
+- you have now registered an account and logged in successfully
+- stop the server (Ctrl+C), start it again with `node server.js`, and log in with "test@test.com" / "123pass" again, it should still work
+- click the log out button and confirm you reach /login.
+- enter /account directly in the address bar. Confirm it redirects to /login. This means the session has been destroyed.
+- log in again to confirm authentication still works.
+- go back to the account page
+- attempt to enter a new name for the account, expect it to work and save to the name field
+- in the browser DevTools, go under the form that says `action="/account/..."` and change the user ID to something else. Then attempt to change the name again. This time it should reject with "Account not found"
+- now go and register another user account and save that id
+- login back into your first account and this time in DevTools change the `action="/account/..."` ID to the actual ID of the second account you just made. Now it should reject with "You cannot edit another person's account".
+
+### Admin verification
+
+- there is no way to directly create an admin account, except for the admin created by the initial seed.
+- test the seeded admin credentials first: startup mongosh with `mongosh "mongodb://dev:devpassword@mongo:27017/devdb?authSource=admin"` and `use user`
+- run `db.users.findOne( { email: "admin@example.com" }, { email: 1, role: 1 } )` and verify that the account with email "admin@example.com" has "admin: true"
+- test login with email admin@example.com and password team4!
+- verify that it goes to the account page properly
+- TO DO: add other admin testing instructions
+- you may also PROMOTE an already existing account to admin, by running the script `npm run create-admin -- <email>`
+- try it without an email first. It should give back the error message "Could not create admin. Format: npm run create-admin -- <email>"
+- then try with an unregistered email. It should say "Account not found, register this email first."
+- then try with your registered email. It should say "Admin access granted to <email>"
+
 ## Sprint 1 Update
 
 - project
@@ -56,35 +103,6 @@
   - additions made to implement the added user "Log in" and "Registration" features.
   - also added views and css so end user can see a page to interact with for the home, log in, and registration.
   - User "Log in" and "Registration" added for end users to either sign into an existing account or register a new account.
-
-- verify
-  - clone the repository.
-  - confirm Node.js and npm are installed
-  - run the following in the devcontainer terminal:
-    - `cp .env.example .env`
-    - `dc-up mongo`
-    - `npm install`
-    - `node server.js`
-  - run in terminal: node -e "console.log(require('crypto').randomBytes(32).toString('base64')) to generate a cryptographically secure string and store that in SESSION_SECRET
-  - visit http://localhost:3000 to confirm the homepage
-  - click the "Register" button to open the user registration page
-  - input "test@test.com" for the email with the password "123pass" to see if registration works, expect "Registration successful!" with an account ID.
-  - submit the same "test@test.com" / "123pass" again, expect "Email already registered".
-  - submit with the email, the password, or both left blank. Expect "Email and password required" (remove the `required` attribute in the browser dev tools to send a blank field).
-  - click the "back to login" button
-  - input "test5@test.com" for the email and "123pass", expect "Email not registered".
-  - input "test@test.com" for the email and "111", expect "Invalid password".
-  - input "test@test.com" for the email and "123pass" for the password to test for a valid log in, should redirect to the account page
-  - you have now registered an account and logged in successfully
-  - stop the server (Ctrl+C), start it again with `node server.js`, and log in with "test@test.com" / "123pass" again, it should still work
-  - click the log out button and confirm you reach /login.
-  - enter /account directly in the address bar. Confirm it redirects to /login. This means the session has been destroyed.
-  - log in again to confirm authentication still works.
-  - go back to the account page
-  - attempt to enter a new name for the account, expect it to work and save to the name field
-  - in the browser DevTools, go under the form that says `action="/account/..."` and change the user ID to something else. Then attempt to change the name again. This time it should reject with "Account not found"
-  - now go and register another user account and save that id
-  - login back into your first account and this time in DevTools change the `action="/account/..."` ID to the actual ID of the second account you just made. Now it should reject with "You cannot edit another person's account".
 
 ## System Diagram
 
