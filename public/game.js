@@ -2,7 +2,6 @@ const petButton = document.getElementById("pet-button");
 const petImage = document.getElementById("pet-image");
 const points = document.getElementById("points");
 const money = document.getElementById("money");
-const stageName = document.getElementById("stage-name");
 const progress = document.getElementById("xp-progress");
 const nextStage = document.getElementById("next-stage");
 const errorMessage = document.getElementById("game-error");
@@ -43,7 +42,6 @@ petButton.addEventListener("click", async () => {
     points.textContent = data.points;
     money.textContent = data.money;
 
-    stageName.textContent = data.stage.id;
     petImage.src = data.stage.sprite;
     petImage.alt = data.stage.id;
 
