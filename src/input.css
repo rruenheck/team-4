@@ -34,3 +34,50 @@
     outline-offset: 3px;
   }
 }
+
+#pet-button {
+  cursor: pointer;
+  position: relative;
+}
+
+#pet-image {
+  transition: transform 0.15s ease;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+#pet-button:active #pet-image {
+  transform: scale(0.88);
+}
+
+.pet-bounce {
+  animation: pet-bounce 0.3s ease;
+}
+
+@keyframes pet-bounce {
+  0%   { transform: scale(0.88); }
+  50%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.floating-point {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  color: #d6cb60;
+  font-size: 24px;
+  font-weight: bold;
+  pointer-events: none;
+  animation: float-up 0.8s ease-out forwards;
+}
+
+@keyframes float-up {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -80px);
+  }
+}

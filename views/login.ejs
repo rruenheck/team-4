@@ -63,7 +63,7 @@
           const data = await response.json();
 
           if (response.ok) {
-            window.location.href = "/account";
+            window.location.href = "/game";
           } else {
             message.textContent = data.error || "Login failed";
             message.className = "mt-4 text-center message-error";

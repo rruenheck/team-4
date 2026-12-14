@@ -17,6 +17,8 @@
     --spacing: 0.25rem;
     --container-md: 28rem;
     --container-3xl: 48rem;
+    --text-xl: 1.25rem;
+    --text-xl--line-height: calc(1.75 / 1.25);
     --text-2xl: 1.5rem;
     --text-2xl--line-height: calc(2 / 1.5);
     --font-weight-medium: 500;
@@ -193,6 +195,9 @@
   .mt-6 {
     margin-top: calc(var(--spacing) * 6);
   }
+  .mt-8 {
+    margin-top: calc(var(--spacing) * 8);
+  }
   .mb-2 {
     margin-bottom: calc(var(--spacing) * 2);
   }
@@ -205,8 +210,14 @@
   .flex {
     display: flex;
   }
+  .hidden {
+    display: none;
+  }
   .min-h-screen {
     min-height: 100vh;
+  }
+  .w-64 {
+    width: calc(var(--spacing) * 64);
   }
   .w-full {
     width: 100%;
@@ -217,8 +228,20 @@
   .max-w-md {
     max-width: var(--container-md);
   }
+  .grow {
+    flex-grow: 1;
+  }
+  .grow\! {
+    flex-grow: 1 !important;
+  }
   .flex-col {
     flex-direction: column;
+  }
+  .items-center {
+    align-items: center;
+  }
+  .justify-between {
+    justify-content: space-between;
   }
   .gap-3 {
     gap: calc(var(--spacing) * 3);
@@ -283,6 +306,10 @@
   .text-2xl {
     font-size: var(--text-2xl);
     line-height: var(--tw-leading, var(--text-2xl--line-height));
+  }
+  .text-xl {
+    font-size: var(--text-xl);
+    line-height: var(--tw-leading, var(--text-xl--line-height));
   }
   .font-bold {
     --tw-font-weight: var(--font-weight-bold);
@@ -357,6 +384,52 @@
   a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
     outline: 3px solid #1d4ed8;
     outline-offset: 3px;
+  }
+}
+#pet-button {
+  cursor: pointer;
+  position: relative;
+}
+#pet-image {
+  transition: transform 0.15s ease;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+#pet-button:active #pet-image {
+  transform: scale(0.88);
+}
+.pet-bounce {
+  animation: pet-bounce 0.3s ease;
+}
+@keyframes pet-bounce {
+  0% {
+    transform: scale(0.88);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.floating-point {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  color: #d6cb60;
+  font-size: 24px;
+  font-weight: bold;
+  pointer-events: none;
+  animation: float-up 0.8s ease-out forwards;
+}
+@keyframes float-up {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -80px);
   }
 }
 @property --tw-border-style {

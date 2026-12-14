@@ -10,3 +10,5 @@ asked basic questions about how to add tailwind css to ejs. how to use tailwind 
 I did not use any ai. 
 ## Sprint 4: 
 Checked how to let my code better. 
+## Sprint 5: 
+I used AI to help me build the game structure, also how to make the reaction for each click. 
