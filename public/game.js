@@ -37,7 +37,7 @@ petButton.addEventListener("click", async () => {
     }
 
     const data = await response.json();
-    playClickAnimation()
+    playClickAnimation();
 
     points.textContent = data.points;
     money.textContent = data.money;
@@ -59,4 +59,18 @@ petButton.addEventListener("click", async () => {
   } finally {
     petButton.disabled = false;
   }
+});
+
+document.querySelectorAll("[data-post]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const response = await fetch(button.dataset.post, { method: "POST" });
+
+    if (response.ok) {
+      window.location.reload();
+      return;
+    }
+
+    const data = await response.json().catch(() => ({}));
+    errorMessage.textContent = data.error || "Something went wrong";
+  });
 });

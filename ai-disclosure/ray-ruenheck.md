@@ -17,3 +17,7 @@
 # sprint 4
 
 1. Used Ai for general syntax and asked how the code could be better
+
+# sprint 5
+
+1. Used Ai for general syntax and asked how the code could be better

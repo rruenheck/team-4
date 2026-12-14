@@ -2,6 +2,7 @@ import {
   getAccount,
   updateName,
   makeAdmin as makeAdminService,
+  setBanned,
 } from "../service/account.js";
 export const showAccount = async (req, res, next) => {
   try {
@@ -43,3 +44,21 @@ export const makeAdmin = async (req, res, next) => {
     next(err);
   }
 };
+
+const banHandler = (banned) => async (req, res, next) => {
+  try {
+    const listUser = await setBanned(req.params.id, req.session.userId, banned);
+
+    // HTMX swaps this row in place, so the button flips between Ban and Unban
+    if (req.get("HX-Request")) {
+      return res.render("partials/user-row", { listUser });
+    }
+
+    return res.status(200).json(listUser);
+  } catch (err) {
+    return next(err);
+  }
+};
+
+export const banUser = banHandler(true);
+export const unbanUser = banHandler(false);

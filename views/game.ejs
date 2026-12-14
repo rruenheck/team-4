@@ -5,19 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Pet</title>
   <link rel="stylesheet" href="/style.css">
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
 </head>
 
 <body>
-  <main class="max-w-3xl mx-auto p-6">
-
-    <header class="flex justify-between items-center">
-      <h1 class="text-2xl font-bold">My Pet</h1>
-
-      <div>
-        Coins: <span id="money"><%= account.money %></span>
-        <a href="/account">Account</a>
-      </div>
-    </header>
+  <div class="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto p-6">
+      <%- include("partials/users-sidebar") %>
+  <main class="flex-1 min-w-0">
+    <nav class="flex flex-wrap items-center gap-4 bg-white rounded-lg shadow-md p-4 mb-6" aria-label="Player">
+  <span>Coins: <span id="money"><%= account.money %></span></span>
+  <span>Points: <span id="points"><%= account.points %></span></span>
+  <ul class="flex flex-wrap gap-2" aria-label="Owned items">
+    <% owned.forEach((item) => { %>
+      <li>
+        <button
+          type="button"
+          data-post="/game/wield/<%= item.id %>"
+          aria-label="Wield <%= item.name %>"
+          aria-pressed="<%= wieldedItem?.id === item.id %>"
+          class="rounded border-2 p-1 <%= wieldedItem?.id === item.id ? 'border-blue-700' : 'border-transparent' %>"
+        >
+          <img src="<%= item.sprite %>" alt="" class="w-8 h-8">
+        </button>
+      </li>
+    <% }) %>
+  </ul>
+  <a href="/account" class="ml-auto text-blue-700 hover:underline">Account</a>
+</nav>
 
     <section class="text-center mt-8">
 
@@ -29,13 +43,16 @@
           alt="<%= stage.id %>"
           class="w-64 mx-auto"
         >
+        <% if (wieldedItem) { %>
+  <img
+    src="<%= wieldedItem.sprite %>"
+    alt=""
+    class="absolute top-0 left-1/2 -translate-x-1/2 w-24 pointer-events-none"
+  >
+<% } %>
       </button>
 
       <p>Click your pet to help it grow!</p>
-
-      <p>
-        Points: <span id="points"><%= account.points %></span>
-      </p>
 
       <progress
         id="xp-progress"
@@ -56,6 +73,8 @@
     </section>
 
   </main>
+ <%- include("partials/items-sidebar") %>
+  </div>
 
   <script src="/game.js" defer></script>
 </body>

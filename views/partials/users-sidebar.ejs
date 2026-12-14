@@ -1,0 +1,11 @@
+<% if (locals.users) { %>
+<aside class="w-full lg:w-64 shrink-0 bg-white rounded-lg shadow-md p-4" aria-labelledby="users-heading">
+  <h2 id="users-heading" class="text-lg font-bold mb-3">Users</h2>
+  <ul class="flex flex-col gap-2">
+    <% users.forEach((listUser) => { %>
+      <%- include("user-row", { listUser }) %>
+    <% }) %>
+  </ul>
+  <p id="admin-error" role="alert" class="mt-2 text-sm"></p>
+</aside>
+<% } %>

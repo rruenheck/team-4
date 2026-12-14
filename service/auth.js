@@ -8,15 +8,15 @@ export const register = async ({ name, email, password, confirmPassword }) => {
     throw err;
   }
 
-  if(!confirmPassword){
+  if (!confirmPassword) {
     const err = new Error("Password confirmation required");
     err.status = 400;
     throw err;
   }
 
-  if (password !== confirmPassword){
+  if (password !== confirmPassword) {
     const err = new Error("Passwords do not match");
-    err.status=400;
+    err.status = 400;
     throw err;
   }
 
@@ -52,6 +52,13 @@ export const login = async ({ name, email, password }) => {
     err.status = 401;
     throw err;
   }
+
+  if (savedUser.banned) {
+    const err = new Error("This account has been banned");
+    err.status = 403;
+    throw err;
+  }
+
   return {
     id: savedUser._id.toString(),
     name: savedUser.name,
