@@ -27,6 +27,8 @@ app.use(
   }),
 );
 
+app.get("/favicon.ico", (req, res) => res.status(204).end());
+
 app.use(healthRoutes);
 app.use(auth);
 app.use(accountRoutes);
