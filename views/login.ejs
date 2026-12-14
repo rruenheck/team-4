@@ -36,46 +36,53 @@
           class="w-full border border-gray-300 rounded p-2 focus:border-blue-600"
         />
 
-        <button type="submit" class="bg-blue-700 text-white rounded px-4 py-2 hover:bg-blue-800">Login</button>
+        <button
+          type="submit"
+          class="bg-blue-700 text-white rounded px-4 py-2 hover:bg-blue-800"
+        >
+          Login
+        </button>
       </form>
 
-    <p id="message" role="alert" class="mt-4 text-center"></p>
+      <p id="message" role="alert" class="mt-4 text-center"></p>
 
-    <script>
-      const form = document.getElementById("login-form");
-      const message = document.getElementById("message");
+      <script>
+        const form = document.getElementById("login-form");
+        const message = document.getElementById("message");
 
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
 
-        const email = document.getElementById("email").value;
-        const password = document.getElementById("password").value;
+          const email = document.getElementById("email").value;
+          const password = document.getElementById("password").value;
 
-        try {
-          const response = await fetch("/login", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ email, password }),
-          });
+          try {
+            const response = await fetch("/login", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ email, password }),
+            });
 
-          const data = await response.json();
+            const data = await response.json();
 
-          if (response.ok) {
-            window.location.href = "/game";
-          } else {
-            message.textContent = data.error || "Login failed";
+            if (response.ok) {
+              window.location.href = "/game";
+            } else if (response.status === 403) {
+              alert(data.error);
+            } else {
+              message.textContent = data.error || "Login failed";
+              message.className = "mt-4 text-center message-error";
+            }
+          } catch (err) {
+            message.textContent = "Could not connect to the server";
             message.className = "mt-4 text-center message-error";
           }
-        } catch (err) {
-          message.textContent = "Could not connect to the server";
-          message.className = "mt-4 text-center message-error";
-        }
-      });
-    </script>
+        });
+      </script>
 
-    <p class="mt-4 text-center">
+      <p class="mt-4 text-center">
         Need an account?
         <a href="/register" class="text-blue-700 hover:underline">Register</a>
       </p>

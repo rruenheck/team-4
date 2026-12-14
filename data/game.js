@@ -8,7 +8,31 @@ export const STAGES = [
 ];
 
 export const ITEMS = {
-  apple: { id: "Apple", price: 5, sprite: "../assets/apple.png" }, // Add more
+  bow: { id: "bow", name: "Bow", price: 10, sprite: "../assets/bow.png" },
+  sunglasses: {
+    id: "sunglasses",
+    name: "Sunglasses",
+    price: 15,
+    sprite: "../assets/sunglasses.png",
+  },
+  sunhat: {
+    id: "sunhat",
+    name: "Sun Hat",
+    price: 20,
+    sprite: "../assets/sunhat.png",
+  },
+  tophat: {
+    id: "tophat",
+    name: "Top Hat",
+    price: 30,
+    sprite: "../assets/tophat.png",
+  },
+  crown: {
+    id: "crown",
+    name: "Crown",
+    price: 50,
+    sprite: "../assets/crown.png",
+  },
 };
 
 export const getStage = (points) =>

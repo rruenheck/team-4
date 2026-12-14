@@ -1,0 +1,19 @@
+<li id="user-<%= listUser.id %>" class="flex items-center justify-between gap-2">
+  <span class="truncate <%= listUser.banned ? 'line-through text-gray-500' : '' %>">
+    <%= listUser.name || listUser.email %>
+    <% if (listUser.isAdmin) { %><span class="text-xs text-gray-600">(admin)</span><% } %>
+  </span>
+  <% if (listUser.isSelf) { %>
+    <span class="text-xs text-gray-600">You</span>
+  <% } else { %>
+    <button
+      type="button"
+      hx-patch="/admin/users/<%= listUser.id %>/<%= listUser.banned ? 'unban' : 'ban' %>"
+      hx-target="#user-<%= listUser.id %>"
+      hx-swap="outerHTML"
+      class="shrink-0 text-sm text-white rounded px-2 py-1 <%= listUser.banned ? 'bg-green-700 hover:bg-green-800' : 'bg-red-700 hover:bg-red-800' %>"
+    >
+      <%= listUser.banned ? "Unban" : "Ban" %>
+    </button>
+  <% } %>
+</li>

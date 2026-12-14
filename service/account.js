@@ -72,3 +72,42 @@ export const makeAdmin = async (id, loggedInUserId) => {
 
   return updatedUser;
 };
+
+const toListUser = (savedUser, loggedInUserId) => ({
+  id: savedUser._id.toString(),
+  name: savedUser.name,
+  email: savedUser.email,
+  banned: savedUser.banned ?? false,
+  isAdmin: savedUser.role?.admin === true,
+  isSelf: savedUser._id.toString() === loggedInUserId,
+});
+
+export const listUsers = async (loggedInUserId) => {
+  if (!(await isAdmin(loggedInUserId))) {
+    const err = new Error("Only admins can view the user list");
+    err.status = 403;
+    throw err;
+  }
+
+  const users = await user.getAll();
+  return users.map((savedUser) => toListUser(savedUser, loggedInUserId));
+};
+
+export const setBanned = async (id, loggedInUserId, banned) => {
+  if (!(await isAdmin(loggedInUserId))) {
+    const err = new Error("Only admins can ban users");
+    err.status = 403;
+    throw err;
+  }
+
+  if (id === loggedInUserId) {
+    const err = new Error("You cannot ban yourself");
+    err.status = 400;
+    throw err;
+  }
+
+  const updatedUser = await user.updateById(id, { banned });
+  if (!updatedUser) throw accountNotFound();
+
+  return toListUser(updatedUser, loggedInUserId);
+};
