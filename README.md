@@ -30,6 +30,7 @@
   - `node server.js`
 - run in terminal: node -e "console.log(require('crypto').randomBytes(32).toString('base64')) to generate a cryptographically secure string and store that in SESSION_SECRET
 - startup mongosh with `mongosh "mongodb://dev:devpassword@mongo:27017/devdb?authSource=admin"` and then run `use user`, verify that nothing breaks. If you change the URI, switch the "mongodb://..." part to your URI
+- testing: run `npm test` in the terminal and ensure that all tests in all suites pass
 - visit http://localhost:3000 to confirm the homepage
 - click the "Register" button to open the user registration page
 - input "test@test.com" for the email with the password "123pass" to see if registration works, expect "Registration successful!" with an account ID.
@@ -56,12 +57,14 @@
 - test the seeded admin credentials first: startup mongosh with `mongosh "mongodb://dev:devpassword@mongo:27017/devdb?authSource=admin"` and `use user`
 - run `db.users.findOne( { email: "admin@example.com" }, { email: 1, role: 1 } )` and verify that the account with email "admin@example.com" has "admin: true"
 - test login with email admin@example.com and password team4!
-- verify that it goes to the account page properly
-- TO DO: add other admin testing instructions
+- verify that it goes to the game page properly
+- verify that there is a "Users" bar on the left side that appears with a list of members for banning
+- click a member to ban them and ensure that you can both ban and unban members (this includes other admins). To do this, if you have not made any other accounts, make an account and then ban that account
+- attempt a login with that account, it should reject with "This account has been banned". Banning has not yet been implemented for users who have a session running or bypassed the login.
 - you may also PROMOTE an already existing account to admin, by running the script `npm run create-admin -- <email>`
-- try it without an email first. It should give back the error message "Could not create admin. Format: npm run create-admin -- <email>"
+- try it without an email first. It should give back the error message "Could not create admin. Format: npm run create-admin -- \<email\>"
 - then try with an unregistered email. It should say "Account not found, register this email first."
-- then try with your registered email. It should say "Admin access granted to <email>"
+- then try with your registered email. It should say "Admin access granted to \<email\>"
 
 ## Sprint 1 Update
 
@@ -200,10 +203,19 @@ Mongoose User model
 v
 MongoDB "users" collection
 
-__tests__/auth.test.js (Jest)
-|-- tests --> service/auth.js and service/account.js
-|-- mocks --> repository/user.js
-|-- mocks --> bcrypt
+__tests__/ (Jest)
+|-- auth.test.js
+|   |-- tests --> service/auth.js
+|   |-- mocks --> repository/user.js
+|   |-- mocks --> bcrypt
+|
+|-- account.test.js
+|   |-- tests --> service/account.js
+|   |-- mocks --> repository/user.js
+|
+|-- game.test.js
+    |-- tests --> service/game.js
+    |-- mocks --> repository/user.js
 
 ```
 
