@@ -20,6 +20,21 @@
 
 ALL commands below should be run from the project root in the official CS326 course dev-container terminal.
 
+### Environment Variables
+
+copy .env.example to .env
+
+1. MONGODB_URI= set in .env.example
+   - MongoDB connection string read in db.js
+   - if missing db.js throws and server wont start
+
+2. SESSION_SECRET= run node -e paste output
+   - signs the session cookie in server.js
+   - if missing warning at start and errors once logged in
+3. NODE_ENV=development
+   - When its in production, the session cookie is https-only
+   - if missing its treated as not production, so cookies work over http on localhost
+
 ### First-Time Setup
 
 1. Clone the repository and open it in the course dev container (if not automatic, then reopen in `Gantry` dev-container)
