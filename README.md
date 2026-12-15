@@ -16,55 +16,157 @@
   - it is interesting becaues it is visual and interactive
   - it serves the purpose of entertainment
 
-## Instructions
+## Setup, Run, and Test
 
-### Base functionality
+ALL commands below should be run from the project root in the official CS326 course dev-container terminal.
 
-- clone the repository.
-- confirm Node.js and npm are installed
-- run the following in the devcontainer terminal:
-  - `cp .env.example .env`
-  - `dc-up mongo`
-  - `npm run seed`
-  - `npm install`
-  - `node server.js`
-- run in terminal: node -e "console.log(require('crypto').randomBytes(32).toString('base64')) to generate a cryptographically secure string and store that in SESSION_SECRET
-- startup mongosh with `mongosh "mongodb://dev:devpassword@mongo:27017/devdb?authSource=admin"` and then run `use user`, verify that nothing breaks. If you change the URI, switch the "mongodb://..." part to your URI
-- testing: run `npm test` in the terminal and ensure that all tests in all suites pass
-- visit http://localhost:3000 to confirm the homepage
-- click the "Register" button to open the user registration page
-- input "test@test.com" for the email with the password "123pass" to see if registration works, expect "Registration successful!" with an account ID.
-- submit the same "test@test.com" / "123pass" again, expect "Email already registered".
-- submit with the email, the password, or both left blank. Expect "Email and password required" (remove the `required` attribute in the browser dev tools to send a blank field).
-- click the "back to login" button
-- input "test5@test.com" for the email and "123pass", expect "Email not registered".
-- input "test@test.com" for the email and "111", expect "Invalid password".
-- input "test@test.com" for the email and "123pass" for the password to test for a valid log in, should redirect to the account page
-- you have now registered an account and logged in successfully
-- stop the server (Ctrl+C), start it again with `node server.js`, and log in with "test@test.com" / "123pass" again, it should still work
-- click the log out button and confirm you reach /login.
-- enter /account directly in the address bar. Confirm it redirects to /login. This means the session has been destroyed.
-- log in again to confirm authentication still works.
-- go back to the account page
-- attempt to enter a new name for the account, expect it to work and save to the name field
-- in the browser DevTools, go under the form that says `action="/account/..."` and change the user ID to something else. Then attempt to change the name again. This time it should reject with "Account not found"
-- now go and register another user account and save that id
-- login back into your first account and this time in DevTools change the `action="/account/..."` ID to the actual ID of the second account you just made. Now it should reject with "You cannot edit another person's account".
+### First-Time Setup
 
-### Admin verification
+1. Clone the repository and open it in the course dev container (if not automatic, then reopen in `Gantry` dev-container)
+2. Confirm Node.js and npm are available:
+   `node --version`
+   `npm --version`
+3. Install the project dependencies:
+   `npm install`
+4. Create the local environment file:
+   `cp .env.example .env`
+5. Generate a secure session secret:
+   `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
+6. Replace "change-me-to-secret" in `.env` with the previously generated value. Keep the provided `MONGODB_URI` (uses the course container's `mongo` service)
+7. Start MongoDB:
+   `dc-up mongo`
+8. Create or Update the seeded administrator account:
+   `npm run seed`
+9. Run the application
+   `npm start`
+10. Visit `http://localhost:3000`
+    The server should report that MongoDB connected successfully and that the server is running on port 3000 (stop with `Ctrl+C`)
 
-- there is no way to directly create an admin account, except for the admin created by the initial seed.
-- test the seeded admin credentials first: startup mongosh with `mongosh "mongodb://dev:devpassword@mongo:27017/devdb?authSource=admin"` and `use user`
-- run `db.users.findOne( { email: "admin@example.com" }, { email: 1, role: 1 } )` and verify that the account with email "admin@example.com" has "admin: true"
-- test login with email admin@example.com and password team4!
-- verify that it goes to the game page properly
-- verify that there is a "Users" bar on the left side that appears with a list of members for banning
-- click a member to ban them and ensure that you can both ban and unban members (this includes other admins). To do this, if you have not made any other accounts, make an account and then ban that account
-- attempt a login with that account, it should reject with "This account has been banned". Banning has not yet been implemented for users who have a session running or bypassed the login.
-- you may also PROMOTE an already existing account to admin, by running the script `npm run create-admin -- <email>`
-- try it without an email first. It should give back the error message "Could not create admin. Format: npm run create-admin -- \<email\>"
-- then try with an unregistered email. It should say "Account not found, register this email first."
-- then try with your registered email. It should say "Admin access granted to \<email\>"
+### Use the Application
+
+1. Open `http://localhost:3000` (if stopped server, run `npm start` again)
+2. Select **Register** and enter:
+   - An email Address
+   - A password
+   - The same password in the confirmation field
+3. After receiving the registration-success message, go to **Login**
+4. A successful login opens the **My Pet** game page.
+5. Click the pet to earn one point and one coin. The pet changes appearance as it reaches new growth stages.
+6. Use coins to purchase accessories from the **Shop**.
+7. Purchased items appear in the player navigation bar. Select an item to equip it; select the equipped item again to remove it.
+8. Open **Account** to view the account information or change the display name.
+9. Select **Log out** when finished. Protected pages such as `/game` and `/account` require the user to log in.
+10. Use `Ctrl+C` to end the session.
+
+### Use the Admin features
+
+Running `npm run seed` creates or updates the default administrator account:
+
+- Email: `admin@example.com`
+- Password: `team4!`
+
+1. Log in using the seeded administrator credentials (above).
+2. The game page displays a **Users** sidebar for administrators only.
+3. Select **Ban** beside another account to prevent that account from logging in.
+4. The button changes to **Unban**, selecting it will restore login access.
+5. Admins cannot ban their own accounts. They can ban or unban other admins.
+6. Attempting to log in with a banned account returns `This account has been banned`
+
+- Banning is currently checked during login. A user who already has an active session is not immediately logged out.
+- To promote an existing registered account from the course dev-container terminal, ensure MongoDB is running and use:
+  `npm run create-admin -- user@example.com`
+
+(account must already be registered)
+
+### Run Automated Tests
+
+After installing the dependencies, run:
+`npm test`
+
+expected results:
+
+- 3 passing test suites
+- 18 passing tests
+
+The suites cover:
+
+- auth.test.js: registration, password hashing, login validation, and banned-account rejection
+- acc.test.js: account lookup, name-update authorization, and administrator ban permissions
+- game.test.js: pet progression, currency, purchases, and item ownership
+
+The server and MongoDB do not need to be running to test, as they are service layer unit tests that mock the repository and bcrypt (when applicable)
+
+### Manual Test Verification
+
+Start MongoDB and the server before performing these tests.
+
+#### Health Check
+
+- run this command in the terminal
+  `curl -i http://localhost:3000/health`
+
+- expected results: HTTP 200, a JSON content type and `{"status":"ok"}`
+
+#### Registration and Login
+
+- Register a new account with matching password fields.
+- Register the same email again; expect Email already registered.
+- Submit mismatched passwords; expect Passwords do not match.
+- Log in with an unknown email; expect Email not registered.
+- Log in with an incorrect password; expect Invalid password.
+- Log in with valid credentials; expect a redirect to /game.
+- Using browser developer tools, temporarily remove the `required` attribute and submit a blank email or password; expect `Email and password required`.
+- Restart the server and log in again to confirm the account persisted in MongoDB.
+
+#### Session and Account Authorization
+
+- Log out and confirm that the browser returns `/login`.
+- Visit `/account` or `/game` while logged out; expect a redirect to `/login`.
+- Change your own display name and confirm it is saved.
+- Using browser developer tools, change the account-update form's ID:
+  - A nonexistent account ID should return `Account not found`.
+  - Another real user's ID should return `You cannot edit another person's account`.
+
+#### Admin Commands
+
+Ensure MongoDB is running before testing these commands.
+
+- Run `npm run create-admin --` without an email, expected response: `Could not create admin. Format: npm run create-admin -- <email>`
+- Run `npm run create-admin -- unregistered@example.com`, expected response: `Account not found, register this email first.`
+- Run `npm run create-admin -- user@example.com` using a registered account, expected response: `Admin access granted to user@example.com`
+
+#### Game
+
+- Click the pet and confirm that points and coins each increase by one.
+- Continue clicking and confirm that the pet changes at growth milestones.
+- Purchase an affordable item and confirm that coins are deducted.
+- Confirm that the purchased item appears in the owned-items navigation.
+- Equip the item, then select it again to remove it.
+- Attempt to purchase an item without enough coins, expected response `Not enough coins`.
+
+#### Accessibility
+
+- Navigate the pages using only the keyboard.
+- Confirm that links, inputs, and buttons have visible focus indicators.
+- Submit invalid registration data and confirm that the result message receives focus.
+- Confirm that every form input has a visible label.
+
+### Development and Database Commands
+
+#### Rebuild the Stylesheet
+
+The compiled stylesheet is already included. Rebuild it after changing `src/input.css` or Tailwind classes in the views:
+`npm run build:css`
+
+#### Inspect MongoDB
+
+With the MongoDB service running, connect using:
+`mongosh "mongodb://dev:devpassword@mongo:27017/devdb?authSource=admin"`
+
+- We use the `user` database. Select it with:
+  `use user`
+- To inspect the stored accounts without displaying password hashes:
+  `db.users.find({}, {name: 1, email: 1, role: 1, banned: 1, points: 1, money: 1})`
 
 ## Sprint 1 Update
 
@@ -117,105 +219,141 @@ Browser
 v
 server.js
 |-- db.js
-    |-- connectToMongoDB --> Mongoose / MongoDB
+|-- connectToMongoDB --> Mongoose / MongoDB
 |
 |-- middleware
-    |-- express.json()
-    |-- express.urlencoded()
-    |-- express.static --> public/style.css
-    |-- express-session
+|-- express.json()
+|-- express.urlencoded()
+|-- express.static --> public/(style.css, game.js, assets/)
+|-- express-session
 |
 |-- GET / --> redirect to /home
 |-- GET /home --> views/home.ejs
 |
 |-- routes/health.js
-    |-- GET /health --> JSON {status: "ok"} (public)
+|-- GET /health --> JSON {status: "ok"} (public)
 |
 |-- routes/auth.js
-|   |-- GET /login --> views/login.ejs
-|   |-- GET /register --> views/register.ejs
-|   |-- POST /login
-|   |-- POST /register
-    |-- POST /logout
-        |-- requireLogin --> logoutUser
-|       |
-|       v
-|   controller/auth.js
-|       |-- loginUser
-          |-- regenerates session and saves userId
-        |-- registerUser
-|         |-- views/partials/register-message.ejs
-        |-- logoutUser
-          |-- destroys session, clears cookie, redirects to /login
-|       |
-        v
-|   service/auth.js <--> bcrypt
-        |-- login --> verifies password
-        |-- register --> validates password confirmation and hashes password
-|       |
-|       v
-|   repository/user.js
+| |-- GET /login --> views/login.ejs
+| |-- GET /register --> views/register.ejs
+| |-- POST /login
+| |-- POST /register
+|-- POST /logout
+|-- requireLogin --> logoutUser
+| |
+| v
+| controller/auth.js
+| |-- loginUser
+|-- regenerates session and saves userId
+|-- registerUser
+| |-- views/partials/register-message.ejs
+|-- logoutUser
+|-- destroys session, clears cookie, redirects to /login
+| |
+v
+| service/auth.js <--> bcrypt
+|-- login --> verifies password
+|-- register --> validates password confirmation and hashes password
+| |
+| v
+| repository/user.js
 |
 |-- routes/account.js
-    |-- middleware/requireLogin.js
-    |-- GET /account
-      |-- requireLogin --> showAccount
-    |-- POST /account/:id/name
-      |-- requireLogin --> updateAccName
-    |-- PATCH /account/:id/admin
-      |-- requireLogin --> makeAdmin
-        |
-        v
-    controller/account.js
-    |-- showAccount --> views/account.ejs
-    |-- updateAccName
-    |-- makeAdmin
-        |
-        v
-    service/account.js
-    |-- getAccount --> user.findById
-    |-- updateName --> isOwnerOrAdmin (403 if unauthorized), user.updateById
-    |-- makeAdmin --> isAdmin (403 if unauthorized), user.updateById (role.admin=true)
-    |-- isOwnerOrAdmin
-        |-- check account ownership
-        |-- else calls isAdmin
-    |-- isAdmin
-        |-- checks role.admin === true
-        |
-        v
-    repository/user.js
+|-- middleware/requireLogin.js
+|-- GET /account
+|-- requireLogin --> showAccount
+|-- POST /account/:id/name
+|-- requireLogin --> updateAccName
+|-- PATCH /account/:id/admin
+|-- requireLogin --> makeAdmin
+|-- PATCH /admin/users/:id/ban
+|-- requireLogin --> banUser
+|-- PATCH /admin/users/:id/unban
+|-- requireLogin --> unbanUser
+|
+v
+controller/account.js
+|-- showAccount --> views/account.ejs
+|-- updateAccName
+|-- makeAdmin
+|-- banUser / unbanUser
+|-- HTMX --> views/partials/user-row.ejs
+|-- other requests --> JSON
+|
+v
+service/account.js
+|-- getAccount --> user.findById
+|-- updateName --> isOwnerOrAdmin (403 if unauthorized), user.updateById
+|-- makeAdmin --> isAdmin (403 if unauthorized), user.updateById (role.admin=true)
+|-- listUsers --> admin-only user list
+|-- setBanned --> admin check, prevents self-ban, user.updateById
+|-- isOwnerOrAdmin
+|-- check account ownership
+|-- else calls isAdmin
+|-- isAdmin
+|-- checks role.admin === true
+|
+v
+repository/user.js
+|
+|-- routes/game.js
+|-- all routes use middleware/requireLogin.js
+|-- GET /game --> showGame
+|-- POST /game/click --> clickPet
+|-- POST /game/buy/:itemId --> buyItem
+|-- POST /game/wield/:itemId --> wieldItem
+|
+v
+controller/game.js
+|-- showGame --> views/game.ejs
+|-- clickPet --> JSON (points, money, stage, remaining)
+|-- buyItem --> 204 response
+|-- wieldItem --> 204 response
+|
+v
+service/game.js
+|-- getGame, clickPet, buyItem, wieldItem
+|-- getGame --> service/account.js (getAccount, listUsers for admins)
+|-- data/game.js --> pet stages, shop items, growth calculations
+|
+v
+repository/user.js
+
 |-- error-handling middleware
-  |-- err.status or 500
-  |-- HTMX request --> views/partials/register-message.ejs
-  |-- other requests --> JSON {error: message}
+|-- err.status or 500
+|-- HTMX request --> views/partials/register-message.ejs
+|-- other requests --> JSON {error: message}
 
 repository/user.js
 (findUser, findById, getAll, create,
- updateById, removeById)
-express-session
-|-- session cookie
-|-- req.session.userId
+updateById, removeById)
 |
 v
 Mongoose User model
-(email: String, name: String, passwordHash: String (required), role: {member: Boolean, admin: Boolean})
+|-- identity: name, email (required/unique), passwordHash (required)
+|-- permissions: role.member, role.admin, banned
+|-- game state: points, money, inventory[], wielded
 |
 v
 MongoDB "users" collection
 
+express-session
+|-- session cookie
+|-- req.session.userId
+
 __tests__/ (Jest)
 |-- auth.test.js
-|   |-- tests --> service/auth.js
-|   |-- mocks --> repository/user.js
-|   |-- mocks --> bcrypt
+| |-- tests --> service/auth.js
+| |-- mocks --> repository/user.js
+| |-- mocks --> bcrypt
 |
-|-- account.test.js
-|   |-- tests --> service/account.js
-|   |-- mocks --> repository/user.js
+|-- acc.test.js
+| |-- tests --> service/account.js
+| |-- mocks --> repository/user.js
 |
 |-- game.test.js
-    |-- tests --> service/game.js
-    |-- mocks --> repository/user.js
+|-- tests --> service/game.js
+|-- mocks --> repository/user.js
 
 ```
 
@@ -356,3 +494,7 @@ test:
 
 - Jackson
 - I made the decision to give the health check its own route file with health.js. I made this decison partly because it felt as the intended location for this and partly because placing it in either of the other routes we want the health check to be independent from the authentication and accounts. By placing it in its own route, we reduce coupling and reduce the chances of it breaking if the other routes are altered in the future.
+
+```
+
+```
