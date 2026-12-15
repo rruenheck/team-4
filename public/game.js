@@ -6,6 +6,8 @@ const progress = document.getElementById("xp-progress");
 const nextStage = document.getElementById("next-stage");
 const errorMessage = document.getElementById("game-error");
 
+let isUpdating = false;
+
 function playClickAnimation() {
   petImage.classList.remove("pet-bounce");
   void petImage.offsetWidth;
@@ -25,7 +27,8 @@ function playClickAnimation() {
 }
 
 petButton.addEventListener("click", async () => {
-  petButton.disabled = true;
+  if(isUpdating) return;
+  isUpdating = true;
 
   try {
     const response = await fetch("/game/click", {
@@ -57,7 +60,7 @@ petButton.addEventListener("click", async () => {
   } catch (err) {
     errorMessage.textContent = err.message;
   } finally {
-    petButton.disabled = false;
+    isUpdating = false;
   }
 });
 
